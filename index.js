@@ -36,9 +36,20 @@ app.use("/", userrouter);
 
 const port = process.env.PORT || 8008;
 
-connect();
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+
+const startServer = async () => {
+  try {
+    await connect();
+
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
 
 module.exports = app;
