@@ -12,13 +12,12 @@ const userSignup = async (req, res) => {
       return res.status(400).json({ message: "All fields are mandatory", status: false });
     }
 
-    
     const existingUser = await userModel.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "User already exists", status: false });
     }
-    const hashedPassword = await bcrypt.hash(password, 10);
 
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await userModel.create({
       username,
@@ -34,24 +33,19 @@ const userSignup = async (req, res) => {
     );
 
     const link = `${process.env.BACKEND_URL}/verify/email/${token}`;
+
     await MailVerification(email, username, link);
+
     return res.status(201).json({
       message: "Signup successful, please verify your email",
       status: true
     });
 
   } catch (error) {
-    console.error("SIGNUP ERROR:", error)
-
     if (error.code === 11000) {
-      return res.status(400).json({ 
-        message: "User already exists", 
-        status: false 
-      });
+      return res.status(400).json({ message: "User already exists", status: false });
     }
-    return res.status(500).json({ 
-      message: error.message, 
-      status: false });
+    return res.status(500).json({ message: error.message, status: false });
   }
 };
 
