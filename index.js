@@ -1,9 +1,11 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const { startReminderScheduler } = require("./services/reminder.scheduler");
 
 const connect = require("./database/db.connect");
 const userrouter = require("./route/user.route");
+const medicationRouter = require("./route/medication.route");
 
 const app = express();
 
@@ -33,6 +35,7 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: "50mb" }));
 
 app.use("/", userrouter);
+app.use("/api/medications", medicationRouter);
 
 const port = process.env.PORT || 8008;
 
@@ -44,6 +47,8 @@ const startServer = async () => {
     app.listen(port, () => {
       console.log(`Server running on port ${port}`);
     });
+    
+    startReminderScheduler();
   } catch (error) {
     console.error("Server startup failed:", error);
     process.exit(1);

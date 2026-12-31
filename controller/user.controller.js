@@ -138,10 +138,10 @@ const UpdateProfile = async (req, res) => {
 
     if (uploaded) {
       const user = await userModel.findByIdAndUpdate(
-        req.user.id, // Populated by auth middleware
+        req.user._id, // Populated by auth middleware
         { $set: { profilePicture: uploaded.secure_url } },
         { new: true }
-      ).select("-password"); // Hide password from frontend
+      ).select("-password");  // Hide password from frontend
 
       return res.status(200).json({ message: "Profile image upload successful", status: true, user });
     }
@@ -151,4 +151,89 @@ const UpdateProfile = async (req, res) => {
   }
 };
 
-module.exports = { userSignup, userLogin, verifytoken, verifyemail, UpdateProfile };
+
+const GetProfile = async (req, res) => {
+  try {
+    const user = await userModel
+      .findById(req.user._id)
+      .select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+        status: false,
+      });
+    }
+
+    return res.status(200).json({
+      message: "Profile retrieved successfully",
+      status: true,
+      user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+      status: false,
+    });
+  }
+};
+
+
+// Edit username and phone number
+const EditProfile = async (req, res) => {
+  try {
+    const { username, phoneNumber } = req.body;
+
+    if (username === undefined && phoneNumber === undefined) {
+      return res.status(400).json({
+        message: "No profile information provided",
+        status: false,
+      });
+    }
+
+    const updates = {};
+
+    if (username !== undefined) {
+      if (typeof username !== "string" || !username.trim()) {
+        return res.status(400).json({
+          message: "Username cannot be empty",
+          status: false,
+        });
+      }
+      updates.username = username.trim();
+    }
+
+    if (phoneNumber !== undefined) {
+      updates.phoneNumber = phoneNumber.trim();
+    }
+
+    const user = await userModel
+      .findByIdAndUpdate(
+        req.user._id,
+        { $set: updates },
+        { new: true, runValidators: true }
+      )
+      .select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+        status: false,
+      });
+    }
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      status: true,
+      user,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+      status: false,
+    });
+  }
+};
+
+module.exports = {userSignup,userLogin,verifytoken,verifyemail,UpdateProfile,GetProfile,EditProfile};
